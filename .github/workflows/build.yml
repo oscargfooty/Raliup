@@ -21,17 +21,13 @@ jobs:
 
       - name: Import Apple Distribution Certificate
         run: |
-          gpg --batch --import <(echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | \
-          gpg --batch --passphrase "${{ secrets.IOS_CERTIFICATE_PASSWORD }}" \
-          --import <(echo "${{ secrets.IOS_CERTIFICATE_P12 }}")
-          security import \
-            <(echo "${{ secrets.IOS_CERTIFICATE_P12 }}") \
-            -k ~/Library/Keychains/login.keychain \
-            -P "${{ secrets.IOS_CERTIFICATE_PASSWORD }}" \
-            -T /usr/bin/codesign
+          echo "${{ secrets.IOS_CERTIFICATE_P12 }}" | base64 --decode > certificate.p12
+          security import certificate.p12 -k ~/Library/Keychains/login.keychain -P "${{ secrets.IOS_CERTIFICATE_PASSWORD }}" -T /usr/bin/codesign
+
 
       - name: Build and Archive App
         run: |
+    
           xcodebuild archive -scheme "${{ secrets.SCHEME_NAME }}" \
             -workspace "${{ secrets.WORKSPACE_NAME }}" \
             -destination 'generic/platform=iOS' \
